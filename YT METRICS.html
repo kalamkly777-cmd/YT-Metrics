@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YT Metrics | YouTube Channel Analytics</title>
+    <!-- Google Fonts: Orbitron + Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0f0f23;
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e2f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00ffcc;
+            border-radius: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 30px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.3);
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+        .logo h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00ffcc, #ff7e5f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo i {
+            background: none;
+            -webkit-background-clip: unset;
+            color: #00ffcc;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            border-radius: 32px;
+            padding: 48px 30px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.4);
+        }
+        .hero h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 12px;
+            font-weight: 500;
+            opacity: 0.95;
+        }
+        .search-area {
+            margin-top: 35px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .search-area input {
+            width: 500px;
+            max-width: 70vw;
+            padding: 16px 22px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            background: #1e1e2f;
+            color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0,255,204,0.3);
+            transition: 0.2s;
+        }
+        .search-area input:focus {
+            box-shadow: 0 0 0 3px #00ffcc;
+        }
+        .search-area input::placeholder {
+            color: #888;
+        }
+        .search-area button {
+            background: #2ecc71;
+            border: none;
+            padding: 0 32px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            font-family: 'Orbitron', monospace;
+            color: #0f0f23;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 0 #1b7943;
+        }
+        .search-area button:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #1b7943;
+        }
+        .search-area button:active {
+            transform: translateY(2px);
+        }
+
+        /* Status Messages */
+        .status-msg {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 500;
+            background: rgba(0,0,0,0.5);
+            padding: 12px;
+            border-radius: 40px;
+        }
+        .error {
+            color: #ff8888;
+            border-left: 4px solid #ff5555;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.9rem;
+            margin: 40px 0 20px 0;
+            letter-spacing: 1px;
+            border-left: 5px solid #00ffcc;
+            padding-left: 18px;
+        }
+
+        /* Currency Converter - Always Visible */
+        .currency-converter {
+            background: rgba(30, 30, 47, 0.8);
+            border-radius: 28px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+        }
+        .converter-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #00ffcc;
+        }
+        .converter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+        .converter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .converter-group label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        .converter-group input, .converter-group select {
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(0,255,204,0.3);
+            background: #1e1e2f;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+        .converter-group input:focus, .converter-group select:focus {
+            border-color: #00ffcc;
+        }
+        .convert-btn {
+            background: #00ffcc;
+            color: #0f0f23;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron', monospace;
+        }
+        .convert-btn:hover {
+            background: #ff7e5f;
+            transform: translateY(-2px);
+        }
+        .conversion-result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,255,204,0.1);
+            border-radius: 16px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Analytics Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .analytics-card {
+            background: rgba(30, 30, 47, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .analytics-card:hover {
+            transform: translateY(-6px);
+            border-color: #00ffcc;
+            box-shadow: 0 18px 30px -8px rgba(0,255,204,0.2);
+        }
+        .card-header {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #00ffcc;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-value {
+            font-size: 1.2rem;
+            font-weight: 500;
+            word-break: break-word;
+        }
+        .profile-pic {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .profile-pic img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #00ffcc;
+            object-fit: cover;
+        }
+
+        /* Revenue Block */
+        .revenue-block {
+            background: #ff4d4d;
+            border-radius: 28px;
+            padding: 20px 28px;
+            margin: 20px 0 35px 0;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255,77,77,0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,77,77,0.5); }
+            50% { box-shadow: 0 0 35px rgba(255,77,77,0.8); }
+        }
+        .revenue-block h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        .revenue-amount {
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: 'Orbitron', monospace;
+        }
+        .revenue-note {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 35px;
+            margin: 30px 0 50px;
+        }
+        .chart-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 20px;
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .chart-card:hover {
+            transform: translateY(-5px);
+        }
+        .chart-card canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+        .chart-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: #0f0f23;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* Top YouTubers Section */
+        .top-creators {
+            margin: 50px 0;
+        }
+        .creators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .creator-card {
+            background: rgba(30, 30, 47, 0.8);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .creator-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ffcc;
+            box-shadow: 0 10px 25px rgba(0,255,204,0.2);
+        }
+        .creator-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #00ffcc;
+        }
+        .creator-rank {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #00ffcc;
+            min-width: 45px;
+        }
+        .creator-info {
+            flex: 1;
+        }
+        .creator-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .creator-handle {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+        .avatar-placeholder {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ffcc, #ff7e5f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0f0f23;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 70px;
+            background: #111118;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 40px 40px 0 0;
+        }
+        .footer-links a {
+            color: #ccc;
+            margin: 0 18px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover {
+            color: #00ffcc;
+        }
+        .footer p {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            .container { padding: 15px; }
+            .hero h2 { font-size: 2rem; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .analytics-grid { grid-template-columns: 1fr; }
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        @media (max-width: 550px) {
+            .creators-grid { grid-template-columns: 1fr; }
+            .creator-rank { font-size: 1.5rem; min-width: 40px; }
+        }
+
+        .hidden { display: none; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <h1><i class="fas fa-chart-line"></i> YT METRICS</h1>
+        </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="hero">
+        <h2>YouTube Analytics</h2>
+        <p>Get detailed insights into any YouTube channel — real-time stats, revenue, and interactive charts.</p>
+        <div class="search-area">
+            <input type="text" id="channelInput" placeholder="Enter channel name, handle, or URL (e.g., @MrBeast)" value="">
+            <button id="searchBtn"><i class="fas fa-chart-simple"></i> See Analytics</button>
+        </div>
+    </div>
+
+    <div id="statusMsg" class="status-msg" style="display: none;"></div>
+
+    <!-- Currency Converter - Always Visible (Placed after search area, before analytics) -->
+    <div class="currency-converter">
+        <div class="converter-title"><i class="fas fa-exchange-alt"></i> Worldwide Currency Converter (All Currencies)</div>
+        <div class="converter-grid">
+            <div class="converter-group">
+                <label>Amount</label>
+                <input type="number" id="amountInput" value="1000" step="100">
+            </div>
+            <div class="converter-group">
+                <label>From Currency</label>
+                <select id="fromCurrency"></select>
+            </div>
+            <div class="converter-group">
+                <label>To Currency</label>
+                <select id="toCurrency"></select>
+            </div>
+            <div class="converter-group">
+                <button class="convert-btn" id="convertBtn"><i class="fas fa-calculator"></i> Convert</button>
+            </div>
+        </div>
+        <div id="conversionResult" class="conversion-result">💱 Enter amount and click Convert</div>
+    </div>
+
+    <!-- Analytics Section (hidden initially) -->
+    <div id="analyticsContainer" style="display: none;">
+        <h2 class="section-title"><i class="fas fa-crown"></i> Channel Intelligence</h2>
+        <div class="analytics-grid" id="analyticsGrid"></div>
+        <div id="revenueBlock" class="revenue-block"></div>
+    </div>
+
+    <!-- Charts Section (hidden initially) -->
+    <div id="chartsSection" style="display: none;">
+        <h2 class="section-title"><i class="fas fa-chart-pie"></i> Visual Analytics</h2>
+        <div class="charts-grid" id="chartsGrid"></div>
+    </div>
+
+    <!-- Top 10 YouTubers Worldwide (hidden initially) -->
+    <div id="topCreatorsSection" style="display: none;">
+        <div class="top-creators">
+            <h2 class="section-title"><i class="fas fa-globe-americas"></i> Top 10 YouTubers Worldwide</h2>
+            <div class="creators-grid" id="topCreatorsGrid"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-links">
+            <a href="#">Terms of Service</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Contact</a>
+        </div>
+        <p>© 2025 YT Metrics — Real-time YouTube insights • Currency converter with all world currencies</p>
+    </div>
+</div>
+
+<script>
+    const API_KEY = "AIzaSyC8_sfeD8aAAFQ29vZtb8r8NzbmRxPQ8QA";
+    const RPM_MAP = {
+        "United States": 7.53, "United Kingdom": 5.62, "New Zealand": 5.56,
+        "United Arab Emirates": 2.33, "Pakistan": 2.5, "India": 2.5
+    };
+    const DEFAULT_RPM = 2.0;
+
+    const TOP_CREATORS = [
+        { rank: 1, name: "MrBeast", handle: "@MrBeast", channelId: "UCX6OQ3DkcsbYNE6H8uQQuVA" },
+        { rank: 2, name: "T-Series", handle: "@tseries", channelId: "UCq-Fj5jknLsUf-MWSy4_brA" },
+        { rank: 3, name: "Cocomelon", handle: "@Cocomelon", channelId: "UCbCmjCuTUZos6Inko4u57UQ" },
+        { rank: 4, name: "SET India", handle: "@setindia", channelId: "UCqyRiBqiJ9bRr8E4nZvB6RQ" },
+        { rank: 5, name: "PewDiePie", handle: "@pewdiepie", channelId: "UC-lHJZR3Gqxm24_Vd_AJ5Yw" },
+        { rank: 6, name: "Like Nastya", handle: "@likenastya", channelId: "UCqVbOravs5O4y2Y5qYGqX8g" },
+        { rank: 7, name: "Vlad and Niki", handle: "@VladandNiki", channelId: "UCvcb2F2bsc7UJfqUw0EZN-w" },
+        { rank: 8, name: "Zee Music Company", handle: "@zeemusiccompany", channelId: "UCpUjfVvJoZz0t3QqWjV9hVw" },
+        { rank: 9, name: "WWE", handle: "@WWE", channelId: "UCJ5v_MCY6GNUBTO8-D3XoAg" },
+        { rank: 10, name: "Kids Diana Show", handle: "@KidsDianaShow", channelId: "UCk8GzjMOrta8yxDcKfylJYw" }
+    ];
+
+    // Complete list of all world currencies
+    const ALL_CURRENCIES = [
+        { code: "USD", name: "US Dollar", symbol: "$" }, { code: "EUR", name: "Euro", symbol: "€" },
+        { code: "GBP", name: "British Pound", symbol: "£" }, { code: "JPY", name: "Japanese Yen", symbol: "¥" },
+        { code: "CNY", name: "Chinese Yuan", symbol: "¥" }, { code: "INR", name: "Indian Rupee", symbol: "₹" },
+        { code: "PKR", name: "Pakistani Rupee", symbol: "₨" }, { code: "AED", name: "UAE Dirham", symbol: "د.إ" },
+        { code: "SAR", name: "Saudi Riyal", symbol: "﷼" }, { code: "CAD", name: "Canadian Dollar", symbol: "C$" },
+        { code: "AUD", name: "Australian Dollar", symbol: "A$" }, { code: "CHF", name: "Swiss Franc", symbol: "Fr" },
+        { code: "SGD", name: "Singapore Dollar", symbol: "S$" }, { code: "HKD", name: "Hong Kong Dollar", symbol: "HK$" },
+        { code: "KRW", name: "South Korean Won", symbol: "₩" }, { code: "RUB", name: "Russian Ruble", symbol: "₽" },
+        { code: "BRL", name: "Brazilian Real", symbol: "R$" }, { code: "ZAR", name: "South African Rand", symbol: "R" },
+        { code: "MXN", name: "Mexican Peso", symbol: "$" }, { code: "TRY", name: "Turkish Lira", symbol: "₺" },
+        { code: "NZD", name: "New Zealand Dollar", symbol: "NZ$" }, { code: "SEK", name: "Swedish Krona", symbol: "kr" },
+        { code: "NOK", name: "Norwegian Krone", symbol: "kr" }, { code: "DKK", name: "Danish Krone", symbol: "kr" },
+        { code: "PLN", name: "Polish Zloty", symbol: "zł" }, { code: "THB", name: "Thai Baht", symbol: "฿" },
+        { code: "MYR", name: "Malaysian Ringgit", symbol: "RM" }, { code: "PHP", name: "Philippine Peso", symbol: "₱" },
+        { code: "IDR", name: "Indonesian Rupiah", symbol: "Rp" }, { code: "VND", name: "Vietnamese Dong", symbol: "₫" },
+        { code: "EGP", name: "Egyptian Pound", symbol: "E£" }, { code: "NGN", name: "Nigerian Naira", symbol: "₦" },
+        { code: "BDT", name: "Bangladeshi Taka", symbol: "৳" }, { code: "LKR", name: "Sri Lankan Rupee", symbol: "Rs" },
+        { code: "NPR", name: "Nepalese Rupee", symbol: "Rs" }, { code: "IQD", name: "Iraqi Dinar", symbol: "ع.د" },
+        { code: "KWD", name: "Kuwaiti Dinar", symbol: "د.ك" }, { code: "QAR", name: "Qatari Riyal", symbol: "﷼" },
+        { code: "OMR", name: "Omani Rial", symbol: "ر.ع." }, { code: "BHD", name: "Bahraini Dinar", symbol: ".د.ب" },
+        { code: "JOD", name: "Jordanian Dinar", symbol: "د.ا" }, { code: "ILS", name: "Israeli Shekel", symbol: "₪" },
+        { code: "UAH", name: "Ukrainian Hryvnia", symbol: "₴" }, { code: "KZT", name: "Kazakhstani Tenge", symbol: "₸" },
+        { code: "UZS", name: "Uzbekistani Som", symbol: "so'm" }, { code: "GEL", name: "Georgian Lari", symbol: "₾" },
+        { code: "AZN", name: "Azerbaijani Manat", symbol: "₼" }, { code: "AMD", name: "Armenian Dram", symbol: "֏" },
+        { code: "BYN", name: "Belarusian Ruble", symbol: "Br" }, { code: "MDL", name: "Moldovan Leu", symbol: "L" },
+        { code: "RON", name: "Romanian Leu", symbol: "lei" }, { code: "BGN", name: "Bulgarian Lev", symbol: "лв" },
+        { code: "CZK", name: "Czech Koruna", symbol: "Kč" }, { code: "HUF", name: "Hungarian Forint", symbol: "Ft" },
+        { code: "ISK", name: "Icelandic Króna", symbol: "kr" }, { code: "RSD", name: "Serbian Dinar", symbol: "дин." },
+        { code: "MAD", name: "Moroccan Dirham", symbol: "د.م." }, { code: "TND", name: "Tunisian Dinar", symbol: "د.ت" },
+        { code: "DZD", name: "Algerian Dinar", symbol: "د.ج" }, { code: "KES", name: "Kenyan Shilling", symbol: "KSh" },
+        { code: "TZS", name: "Tanzanian Shilling", symbol: "TSh" }, { code: "UGX", name: "Ugandan Shilling", symbol: "USh" },
+        { code: "GHS", name: "Ghanaian Cedi", symbol: "₵" }, { code: "XOF", name: "West African CFA Franc", symbol: "CFA" },
+        { code: "XAF", name: "Central African CFA Franc", symbol: "FCFA" }, { code: "MUR", name: "Mauritian Rupee", symbol: "₨" },
+        { code: "MVR", name: "Maldivian Rufiyaa", symbol: "ރ" }, { code: "MMK", name: "Myanmar Kyat", symbol: "K" },
+        { code: "LAK", name: "Lao Kip", symbol: "₭" }, { code: "KHR", name: "Cambodian Riel", symbol: "៛" },
+        { code: "MNT", name: "Mongolian Tögrög", symbol: "₮" }, { code: "FJD", name: "Fijian Dollar", symbol: "FJ$" },
+        { code: "PGK", name: "Papua New Guinean Kina", symbol: "K" }, { code: "XCD", name: "East Caribbean Dollar", symbol: "EC$" },
+        { code: "BBD", name: "Barbadian Dollar", symbol: "Bds$" }, { code: "JMD", name: "Jamaican Dollar", symbol: "J$" },
+        { code: "TTD", name: "Trinidad and Tobago Dollar", symbol: "TT$" }, { code: "BSD", name: "Bahamian Dollar", symbol: "B$" },
+        { code: "BMD", name: "Bermudian Dollar", symbol: "BD$" }, { code: "PAB", name: "Panamanian Balboa", symbol: "B/." },
+        { code: "CRC", name: "Costa Rican Colón", symbol: "₡" }, { code: "NIO", name: "Nicaraguan Córdoba", symbol: "C$" },
+        { code: "HNL", name: "Honduran Lempira", symbol: "L" }, { code: "GTQ", name: "Guatemalan Quetzal", symbol: "Q" },
+        { code: "PEN", name: "Peruvian Sol", symbol: "S/" }, { code: "CLP", name: "Chilean Peso", symbol: "$" },
+        { code: "COP", name: "Colombian Peso", symbol: "$" }, { code: "ARS", name: "Argentine Peso", symbol: "$" },
+        { code: "UYU", name: "Uruguayan Peso", symbol: "$U" }, { code: "PYG", name: "Paraguayan Guaraní", symbol: "₲" },
+        { code: "BOB", name: "Bolivian Boliviano", symbol: "Bs." }, { code: "VES", name: "Venezuelan Bolívar", symbol: "Bs.S" }
+    ];
+
+    let chartInstances = {};
+
+    // Populate currency dropdowns
+    function populateCurrencyDropdowns() {
+        const fromSelect = document.getElementById('fromCurrency');
+        const toSelect = document.getElementById('toCurrency');
+        
+        ALL_CURRENCIES.forEach(currency => {
+            const option1 = document.createElement('option');
+            option1.value = currency.code;
+            option1.textContent = `${currency.code} - ${currency.name} (${currency.symbol})`;
+            fromSelect.appendChild(option1);
+            
+            const option2 = document.createElement('option');
+            option2.value = currency.code;
+            option2.textContent = `${currency.code} - ${currency.name} (${currency.symbol})`;
+            toSelect.appendChild(option2);
+        });
+        
+        fromSelect.value = "USD";
+        toSelect.value = "EUR";
+    }
+
+    function showStatus(msg, isError = false) {
+        const div = document.getElementById('statusMsg');
+        div.style.display = 'block';
+        div.innerHTML = isError ? `<i class="fas fa-exclamation-triangle"></i> ${msg}` : `<i class="fas fa-spinner fa-pulse"></i> ${msg}`;
+        div.className = `status-msg ${isError ? 'error' : ''}`;
+        if (!isError) setTimeout(() => div.style.display = 'none', 3000);
+    }
+
+    async function fetchChannelProfile(channelId) {
+        try {
+            const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${channelId}&key=${API_KEY}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.items && data.items[0]) {
+                return data.items[0].snippet.thumbnails?.medium?.url || data.items[0].snippet.thumbnails?.default?.url;
+            }
+            return null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    async function loadTopCreators() {
+        const grid = document.getElementById('topCreatorsGrid');
+        grid.innerHTML = TOP_CREATORS.map(creator => `
+            <div class="creator-card" data-channel-id="${creator.channelId}" data-channel-name="${creator.name}">
+                <div class="creator-rank">#${creator.rank}</div>
+                <div class="avatar-placeholder"><i class="fas fa-user"></i></div>
+                <div class="creator-info">
+                    <div class="creator-name">${creator.name}</div>
+                    <div class="creator-handle">${creator.handle}</div>
+                </div>
+                <i class="fas fa-chart-line"></i>
+            </div>
+        `).join('');
+        
+        for (let creator of TOP_CREATORS) {
+            const card = document.querySelector(`.creator-card[data-channel-id="${creator.channelId}"]`);
+            if (card) {
+                const photoUrl = await fetchChannelProfile(creator.channelId);
+                const avatarDiv = card.querySelector('.avatar-placeholder');
+                if (photoUrl) {
+                    avatarDiv.innerHTML = `<img src="${photoUrl}" class="creator-avatar">`;
+                }
+            }
+        }
+        
+        document.querySelectorAll('.creator-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.getElementById('channelInput').value = card.getAttribute('data-channel-name');
+                loadChannelAnalytics(card.getAttribute('data-channel-name'));
+            });
+        });
+        document.getElementById('topCreatorsSection').style.display = "block";
+    }
+
+    async function fetchChannelId(query) {
+        let searchTerm = query.trim();
+        if (searchTerm.includes('youtube.com/')) {
+            try {
+                const url = new URL(searchTerm);
+                const path = url.pathname;
+                if (path.includes('/channel/')) return path.split('/channel/')[1].split('/')[0];
+                if (path.includes('/@')) searchTerm = path.split('/@')[1].split('/')[0];
+            } catch(e) {}
+        }
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(searchTerm)}&type=channel&maxResults=1&key=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        if (!data.items?.length) throw new Error("Channel not found");
+        return data.items[0].snippet.channelId;
+    }
+
+    async function fetchChannelDetails(channelId) {
+        const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,status,brandingSettings,contentDetails&id=${channelId}&key=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        if (!data.items?.length) throw new Error("No channel data");
+        return data.items[0];
+    }
+
+    function computeRevenue(channelData) {
+        let country = channelData.snippet?.country || "Unknown";
+        const rpm = RPM_MAP[country] || DEFAULT_RPM;
+        const views = parseInt(channelData.statistics?.viewCount || 0);
+        const monthlyViews = Math.floor(views * 0.08);
+        const revenue = (monthlyViews / 1000) * rpm;
+        return { revenue: revenue.toFixed(2), rpm, country, monthlyViews, totalViews: views };
+    }
+
+    function renderAnalytics(channel) {
+        const s = channel.snippet, stats = channel.statistics, status = channel.status, branding = channel.brandingSettings?.channel;
+        const thumb = s.thumbnails?.medium?.url || s.thumbnails?.default?.url || "";
+        let playlists = "N/A";
+        if (channel.contentDetails?.relatedPlaylists) {
+            playlists = Object.keys(channel.contentDetails.relatedPlaylists).map(k => `${k}: ${channel.contentDetails.relatedPlaylists[k]}`).join(", ");
+            if (playlists.length > 100) playlists = playlists.slice(0,100)+"...";
+        }
+        let keywords = branding?.keywords || "N/A";
+        if (keywords.length > 80) keywords = keywords.slice(0,80)+"...";
+        
+        const cards = [
+            { icon: "fa-id-card", label: "Channel ID", value: channel.id },
+            { icon: "fa-heading", label: "Channel Title", value: s.title },
+            { icon: "fa-align-left", label: "Description", value: s.description?.substring(0,140) + (s.description?.length>140?"...":"") || "No description" },
+            { icon: "fa-link", label: "Custom URL", value: s.customUrl ? `@${s.customUrl}` : "N/A" },
+            { icon: "fa-users", label: "Subscriber Count", value: stats.subscriberCount ? parseInt(stats.subscriberCount).toLocaleString() : "Private" },
+            { icon: "fa-video", label: "Video Count", value: parseInt(stats.videoCount||0).toLocaleString() },
+            { icon: "fa-eye", label: "Total Views", value: parseInt(stats.viewCount||0).toLocaleString() },
+            { icon: "fa-calendar-alt", label: "Creation Date", value: new Date(s.publishedAt).toLocaleDateString() },
+            { icon: "fa-flag", label: "Country", value: s.country || "N/A" },
+            { icon: "fa-check-circle", label: "Channel Status", value: status.privacyStatus === "public" ? "Public (Active)" : "Unlisted" },
+            { icon: "fa-list", label: "Related Playlists", value: playlists },
+            { icon: "fa-tags", label: "Keywords", value: keywords }
+        ];
+        
+        document.getElementById('analyticsGrid').innerHTML = `
+            <div class="analytics-card">
+                <div class="card-header"><i class="fas fa-camera"></i> Profile Picture</div>
+                <div class="profile-pic"><img src="${thumb}" onerror="this.src='https://via.placeholder.com/60'"><span>${s.title}</span></div>
+            </div>
+            ${cards.map(c => `<div class="analytics-card"><div class="card-header"><i class="fas ${c.icon}"></i> ${c.label}</div><div class="card-value">${c.value || "N/A"}</div></div>`).join('')}
+        `;
+    }
+
+    function renderRevenue(revenueObj) {
+        document.getElementById('revenueBlock').innerHTML = `
+            <h3><i class="fas fa-chart-line"></i> ESTIMATED MONTHLY REVENUE</h3>
+            <div class="revenue-amount">$${revenueObj.revenue} USD</div>
+            <div class="revenue-note">Monthly views: ${revenueObj.monthlyViews.toLocaleString()} × RPM $${revenueObj.rpm} (${revenueObj.country})</div>
+        `;
+    }
+
+    function renderCharts(stats) {
+        const subs = parseInt(stats.statistics?.subscriberCount) || 1500000;
+        const views = parseInt(stats.statistics?.viewCount) || 5000000;
+        const videos = parseInt(stats.statistics?.videoCount) || 150;
+        const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+        
+        document.getElementById('chartsGrid').innerHTML = `
+            <div class="chart-card"><div class="chart-title">📈 Subscriber Growth (Line Chart)</div><canvas id="lineChart"></canvas></div>
+            <div class="chart-card"><div class="chart-title">📊 Video Uploads (Bar Chart)</div><canvas id="barChart"></canvas></div>
+            <div class="chart-card"><div class="chart-title">🥧 Views Over Time (Pie Chart)</div><canvas id="pieChart"></canvas></div>
+            <div class="chart-card"><div class="chart-title">🍩 Revenue Trends (Doughnut Chart)</div><canvas id="doughnutChart"></canvas></div>
+            <div class="chart-card"><div class="chart-title">⚡ Engagement Metrics (Radar Chart)</div><canvas id="radarChart"></canvas></div>
+            <div class="chart-card"><div class="chart-title">👥 Audience Demographics (Polar Area)</div><canvas id="polarChart"></canvas></div>
+        `;
+        
+        for (let key in chartInstances) if (chartInstances[key]) chartInstances[key].destroy();
+        
+        chartInstances.line = new Chart(document.getElementById('lineChart'), {
+            type: 'line', data: { labels, datasets: [{ label: 'Subscribers', data: [subs*0.7, subs*0.8, subs*0.85, subs*0.9, subs*0.95, subs], borderColor: '#00ffcc', tension: 0.3 }] }
+        });
+        chartInstances.bar = new Chart(document.getElementById('barChart'), {
+            type: 'bar', data: { labels, datasets: [{ label: 'Uploads', data: [videos*0.2, videos*0.35, videos*0.5, videos*0.7, videos*0.85, videos], backgroundColor: '#feb47b' }] }
+        });
+        chartInstances.pie = new Chart(document.getElementById('pieChart'), {
+            type: 'pie', data: { labels, datasets: [{ data: [views*0.4, views*0.25, views*0.2, views*0.1, views*0.03, views*0.02], backgroundColor: ['#ff6384','#36a2eb','#ffce56','#4bc0c0','#9966ff','#ff9f40'] }] }
+        });
+        chartInstances.doughnut = new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut', data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], datasets: [{ data: [views*0.02, views*0.035, views*0.025, views*0.03], backgroundColor: ['#ff4d4d','#ff7e5f','#feb47b','#ff9966'] }] }
+        });
+        chartInstances.radar = new Chart(document.getElementById('radarChart'), {
+            type: 'radar', data: { labels: ['Likes', 'Comments', 'Shares', 'Avg View%', 'CTR'], datasets: [{ data: [subs*0.12, subs*0.05, subs*0.02, subs*0.08, subs*0.03], backgroundColor: 'rgba(0,255,204,0.2)', borderColor: '#00ffcc' }] }
+        });
+        chartInstances.polar = new Chart(document.getElementById('polarChart'), {
+            type: 'polarArea', data: { labels: ['13-17', '18-24', '25-34', '35-44', '45+'], datasets: [{ data: [35,28,22,10,5], backgroundColor: ['#00ffcc','#ff7e5f','#feb47b','#4bc0c0','#9966ff'] }] }
+        });
+    }
+
+    async function loadChannelAnalytics(query) {
+        if (!query.trim()) { showStatus("Please enter a channel name", true); return; }
+        showStatus("Searching channel...");
+        document.getElementById('analyticsContainer').style.display = "none";
+        document.getElementById('chartsSection').style.display = "none";
+        document.getElementById('topCreatorsSection').style.display = "none";
+        try {
+            const channelId = await fetchChannelId(query);
+            const data = await fetchChannelDetails(channelId);
+            renderAnalytics(data);
+            renderRevenue(computeRevenue(data));
+            renderCharts(data);
+            document.getElementById('analyticsContainer').style.display = "block";
+            document.getElementById('chartsSection').style.display = "block";
+            document.getElementById('topCreatorsSection').style.display = "block";
+            showStatus(`✅ Loaded ${data.snippet.title}`, false);
+        } catch(err) {
+            showStatus(err.message, true);
+        }
+    }
+
+    async function convertCurrency() {
+        const amount = document.getElementById('amountInput').value;
+        const from = document.getElementById('fromCurrency').value;
+        const to = document.getElementById('toCurrency').value;
+        if (!amount || amount <= 0) {
+            document.getElementById('conversionResult').innerHTML = "⚠️ Please enter a valid amount";
+            return;
+        }
+        try {
+            const res = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+            const data = await res.json();
+            const rate = data.rates[to];
+            const converted = (amount * rate).toFixed(2);
+            const fromCurrency = ALL_CURRENCIES.find(c => c.code === from);
+            const toCurrency = ALL_CURRENCIES.find(c => c.code === to);
+            document.getElementById('conversionResult').innerHTML = `💱 ${parseFloat(amount).toLocaleString()} ${fromCurrency?.symbol || from} (${from}) = ${parseFloat(converted).toLocaleString()} ${toCurrency?.symbol || to} (${to})<br>Rate: 1 ${from} = ${rate} ${to}`;
+        } catch(err) {
+            const fallbackRates = { USD:1, EUR:0.92, GBP:0.79, JPY:150.2, CNY:7.24, INR:83.5, PKR:278, AED:3.67, SAR:3.75, CAD:1.36, AUD:1.52, CHF:0.89, SGD:1.34, HKD:7.82, KRW:1330, RUB:92, BRL:5.05, ZAR:18.5, MXN:17.2, TRY:32.1, NZD:1.64, SEK:10.5, NOK:10.8, DKK:6.9, PLN:4.0, THB:36.5, MYR:4.7, PHP:56.5, IDR:15600, VND:25400 };
+            const rate = fallbackRates[to] / fallbackRates[from];
+            const converted = (amount * rate).toFixed(2);
+            const fromCurrency = ALL_CURRENCIES.find(c => c.code === from);
+            const toCurrency = ALL_CURRENCIES.find(c => c.code === to);
+            document.getElementById('conversionResult').innerHTML = `💱 ${parseFloat(amount).toLocaleString()} ${fromCurrency?.symbol || from} (${from}) = ${parseFloat(converted).toLocaleString()} ${toCurrency?.symbol || to} (${to})<br>(Live rates unavailable - using estimated rates)`;
+        }
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', () => loadChannelAnalytics(document.getElementById('channelInput').value));
+    document.getElementById('channelInput').addEventListener('keypress', (e) => e.key === 'Enter' && loadChannelAnalytics(e.target.value));
+    document.getElementById('convertBtn').addEventListener('click', convertCurrency);
+    
+    // Initialize
+    populateCurrencyDropdowns();
+    loadTopCreators();
+    convertCurrency();
+</script>
+</body>
+</html>
